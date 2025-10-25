@@ -1,29 +1,26 @@
 version: '3.8'
-
 services:
-  web:
+  secret-reader:
     image: nginx:alpine
-    deploy:
-      replicas: 1
-    ports:
-      - "8080:80"
     networks:
       - app-network
-
-  secret-reader:
-    image: alpine:latest
-    deploy:
-      replicas: 1
-    command: sh -c "echo 'Secret = $$(cat /run/secrets/db_password)' && sleep 3600"
     secrets:
       - db_password
+    deploy:
+      mode: replicated
+      replicas: 1
+  web:
+    image: nginx:alpine
     networks:
       - app-network
-
+    ports:
+      - "8081:80"
+    deploy:
+      mode: replicated
+      replicas: 1
+secrets:
+  db_password:
+    external: true
 networks:
   app-network:
     driver: overlay
-
-secrets:
-  db_password:
-    file: ./db_password.txt
